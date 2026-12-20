@@ -3,6 +3,25 @@ import Otp from '../models/Otp.js';
 import { sendEmail } from '../utils/sendEmail.js';
 import jwt from 'jsonwebtoken';
 
+// Helper: Format user payload safely (never exposing password)
+const formatUser = (user) => ({
+  id: user._id,
+  name: user.name,
+  email: user.email,
+  role: user.role,
+  isVerified: user.isVerified,
+  phone: user.phone || '',
+  dob: user.dob || '',
+  gender: user.gender || '',
+  city: user.city || '',
+  state: user.state || '',
+  targetExam: user.targetExam || '',
+  education: user.education || '',
+  bio: user.bio || '',
+  createdAt: user.createdAt,
+  updatedAt: user.updatedAt,
+});
+
 // Helper: Generate JWT token for authorized users
 const generateToken = (userId) => {
   return jwt.sign({ id: userId }, process.env.JWT_SECRET || 'jwt_secret_default_fallback_key_123', {
@@ -108,13 +127,7 @@ export const verifyOtp = async (req, res) => {
       success: true,
       message: 'Account verified and activated successfully.',
       token,
-      user: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        isVerified: user.isVerified,
-      },
+      user: formatUser(user),
     });
   } catch (error) {
     console.error(`[Verify OTP Controller Error] ${error.message}`);
@@ -161,13 +174,7 @@ export const login = async (req, res) => {
       success: true,
       message: 'Logged in successfully.',
       token,
-      user: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        isVerified: user.isVerified,
-      },
+      user: formatUser(user),
     });
   } catch (error) {
     console.error(`[Login Controller Error] ${error.message}`);
@@ -258,5 +265,110 @@ export const resetPassword = async (req, res) => {
   } catch (error) {
     console.error(`[Reset Password Error] ${error.message}`);
     return res.status(500).json({ success: false, message: 'Server error during password update process' });
+  }
+};
+
+/**
+ * @desc    Get authenticated user profile
+ * @route   GET /api/auth/me
+ */
+export const getMe = async (req, res) => {
+  try {
+    return res.status(200).json({
+      success: true,
+      user: formatUser(req.user),
+    });
+  } catch (error) {
+    console.error(`[Get Profile Error] ${error.message}`);
+    return res.status(500).json({ success: false, message: 'Server error while fetching profile' });
+  }
+};
+
+/**
+ * @desc    Update authenticated user personal profile
+ * @route   PUT /api/auth/profile
+ */
+export const updateProfile = async (req, res) => {
+  try {
+    const allowedGenders = ['', 'male', 'female', 'other', 'prefer_not_to_say'];
+    const {
+      name,
+      phone,
+      dob,
+      gender,
+      city,
+      state,
+      targetExam,
+      education,
+      bio,
+    } = req.body;
+
+    const user = await User.findById(req.user._id);
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User record not found' });
+    }
+
+    if (name !== undefined) {
+      const trimmedName = String(name).trim();
+      if (!trimmedName) {
+        return res.status(400).json({ success: false, message: 'Full name cannot be empty' });
+      }
+      user.name = trimmedName;
+    }
+
+    if (phone !== undefined) {
+      user.phone = String(phone).trim().slice(0, 20);
+    }
+
+    if (dob !== undefined) {
+      const trimmedDob = String(dob).trim();
+      if (trimmedDob && !/^\d{4}-\d{2}-\d{2}$/.test(trimmedDob)) {
+        return res.status(400).json({ success: false, message: 'Date of birth must be in YYYY-MM-DD format' });
+      }
+      user.dob = trimmedDob;
+    }
+
+    if (gender !== undefined) {
+      const normalizedGender = String(gender).trim().toLowerCase();
+      if (!allowedGenders.includes(normalizedGender)) {
+        return res.status(400).json({ success: false, message: 'Invalid gender selection' });
+      }
+      user.gender = normalizedGender;
+    }
+
+    if (city !== undefined) {
+      user.city = String(city).trim().slice(0, 80);
+    }
+
+    if (state !== undefined) {
+      user.state = String(state).trim().slice(0, 80);
+    }
+
+    if (targetExam !== undefined) {
+      user.targetExam = String(targetExam).trim().slice(0, 80);
+    }
+
+    if (education !== undefined) {
+      user.education = String(education).trim().slice(0, 120);
+    }
+
+    if (bio !== undefined) {
+      const trimmedBio = String(bio).trim();
+      if (trimmedBio.length > 300) {
+        return res.status(400).json({ success: false, message: 'Bio must be 300 characters or fewer' });
+      }
+      user.bio = trimmedBio;
+    }
+
+    await user.save();
+
+    return res.status(200).json({
+      success: true,
+      message: 'Profile updated successfully.',
+      user: formatUser(user),
+    });
+  } catch (error) {
+    console.error(`[Update Profile Error] ${error.message}`);
+    return res.status(500).json({ success: false, message: 'Server error while updating profile' });
   }
 };

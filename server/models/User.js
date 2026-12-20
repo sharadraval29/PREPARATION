@@ -28,6 +28,47 @@ const userSchema = new mongoose.Schema(
       enum: ['student', 'admin'],
       default: 'student',
     },
+    phone: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    dob: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    gender: {
+      type: String,
+      enum: ['', 'male', 'female', 'other', 'prefer_not_to_say'],
+      default: '',
+    },
+    city: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    state: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    targetExam: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    education: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    bio: {
+      type: String,
+      trim: true,
+      maxlength: [300, 'Bio must be 300 characters or fewer'],
+      default: '',
+    },
   },
   {
     timestamps: true,

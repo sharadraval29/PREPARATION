@@ -173,14 +173,17 @@ export default function AuthSystem({ onExit }) {
         return;
       }
 
-      // Save JWT Token
+      // Save JWT Token and user profile data
       localStorage.setItem('gep_token', data.token);
+      if (data.user) {
+        localStorage.setItem('gep_user', JSON.stringify(data.user));
+      }
 
       setShowOtpModal(false);
       setSuccessMsg('Account verified successfully! Welcome to GovExam Prep.');
       setTimeout(() => {
         setSuccessMsg('');
-        onExit(); // Navigate to homepage
+        onExit(data.user || null); // Navigate to homepage with user data
       }, 2000);
     } catch (err) {
       setErrorMsg('Server connection failed during verification.');
@@ -209,11 +212,14 @@ export default function AuthSystem({ onExit }) {
       }
 
       localStorage.setItem('gep_token', data.token);
+      if (data.user) {
+        localStorage.setItem('gep_user', JSON.stringify(data.user));
+      }
 
       setSuccessMsg('Logged in successfully!');
       setTimeout(() => {
         setSuccessMsg('');
-        onExit();
+        onExit(data.user || null);
       }, 1500);
     } catch (err) {
       setErrorMsg('Could not connect to auth server.');
@@ -324,7 +330,7 @@ export default function AuthSystem({ onExit }) {
         
         {/* CLOSE BACK BUTTON */}
         <button
-          onClick={onExit}
+          onClick={() => onExit(null)}
           className="absolute top-4 right-4 z-40 bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-700 p-2.5 rounded-full transition-colors cursor-pointer"
         >
           <X className="w-4.5 h-4.5" />

@@ -6,13 +6,15 @@ import ExamCategories from './components/ExamCategories';
 import ReviewsFooter from './components/ReviewsFooter';
 import QuizEngine from './components/QuizEngine';
 import AuthSystem from './components/AuthSystem';
+import UserProfile from './components/UserProfile';
 import { StudyReminderProvider, useStudyReminder } from './context/StudyReminderContext';
 import { SoftReminderModal, HardLockModal } from './components/StudyModals';
 
 function AppContent() {
   const [activeTestId, setActiveTestId] = useState(null);
   const [showAuth, setShowAuth] = useState(false);
-  const { gateAction, setIsRegistered } = useStudyReminder();
+  const [showProfile, setShowProfile] = useState(false);
+  const { gateAction, isRegistered, setIsRegistered, setUser } = useStudyReminder();
 
   const startTest = (testId) => {
     // Intercept test start using action gatekeeper
@@ -25,8 +27,13 @@ function AppContent() {
     setActiveTestId(null);
   };
 
-  const handleAuthSuccess = () => {
-    setIsRegistered(true);
+  const handleAuthSuccess = (authenticatedUser) => {
+    if (authenticatedUser) {
+      setUser(authenticatedUser);
+      setIsRegistered(true);
+    } else if (localStorage.getItem('gep_token')) {
+      setIsRegistered(true);
+    }
     setShowAuth(false);
   };
 
@@ -38,10 +45,17 @@ function AppContent() {
     return <AuthSystem onExit={handleAuthSuccess} />;
   }
 
+  if (showProfile && isRegistered) {
+    return <UserProfile onExit={() => setShowProfile(false)} />;
+  }
+
   return (
     <div className="notranslate relative min-h-screen bg-brand-slate text-brand-charcoal selection:bg-brand-orange selection:text-white" translate="no">
       {/* Navbar Header */}
-      <Navbar onAuthLaunch={() => setShowAuth(true)} />
+      <Navbar
+        onAuthLaunch={() => setShowAuth(true)}
+        onProfileLaunch={() => setShowProfile(true)}
+      />
 
       {/* Hero Intro Section */}
       <Hero onStartTest={() => startTest(1)} />
