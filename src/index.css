@@ -1,0 +1,122 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Outfit', 'Inter', system-ui, -apple-system, sans-serif;
+  }
+  
+  body {
+    @apply bg-brand-slate text-brand-charcoal overflow-x-hidden;
+  }
+
+  /* Custom premium scrollbar */
+  ::-webkit-scrollbar {
+    width: 10px;
+  }
+  
+  ::-webkit-scrollbar-track {
+    @apply bg-slate-100;
+  }
+  
+  ::-webkit-scrollbar-thumb {
+    @apply bg-slate-300 rounded-full border-2 border-solid border-slate-100 hover:bg-brand-orange;
+    transition: background-color 0.2s ease-in-out;
+  }
+}
+
+/* Custom background pattern utilities */
+.grid-bg-pattern {
+  background-image: 
+    linear-gradient(to right, rgba(255, 102, 0, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 102, 0, 0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.grid-bg-radial {
+  background: radial-gradient(circle 800px at 50% 200px, rgba(255, 102, 0, 0.05), transparent 80%);
+}
+
+/* Glassmorphism card utility */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(226, 232, 240, 0.8);
+}
+
+.dark-glass-panel {
+  background: rgba(30, 41, 59, 0.95);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 102, 0, 0.15);
+}
+
+/* Orange glow pulses */
+@keyframes glow-pulse {
+  0%, 100% {
+    box-shadow: 0 0 15px rgba(255, 102, 0, 0.15);
+  }
+  50% {
+    box-shadow: 0 0 25px rgba(255, 102, 0, 0.35);
+  }
+}
+
+.animate-glow-pulse {
+  animation: glow-pulse 3s infinite ease-in-out;
+}
+
+/* Hover glow effect */
+.hover-glow {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.hover-glow:hover {
+  box-shadow: 0 10px 25px -5px rgba(255, 102, 0, 0.1), 0 8px 10px -6px rgba(255, 102, 0, 0.1);
+  transform: translateY(-2px);
+}
+
+/* Google Translate UI Customization */
+iframe.VIpgJd-ySc-Rnb-ODt-Fw-cibnh {
+  display: none !important;
+}
+.skiptranslate iframe, .goog-te-banner-frame {
+  display: none !important;
+}
+body {
+  top: 0px !important;
+}
+.goog-te-gadget {
+  font-family: 'Outfit', 'Inter', sans-serif !important;
+  color: transparent !important;
+  font-size: 0 !important;
+  display: inline-flex;
+  align-items: center;
+}
+#google_translate_element select.goog-te-combo {
+  background-color: #ffffff !important;
+  color: #1e293b !important;
+  font-family: 'Outfit', 'Inter', sans-serif !important;
+  font-size: 0.825rem !important; /* text-xs/sm */
+  font-weight: 700 !important;
+  padding: 0.45rem 1rem !important;
+  border-radius: 12px !important;
+  border: 2px solid #e2e8f0 !important;
+  outline: none !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease-in-out !important;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05) !important;
+  margin: 0 !important;
+}
+#google_translate_element select.goog-te-combo:hover {
+  border-color: #ff6600 !important;
+  background-color: #fffaf5 !important;
+}
+#google_translate_element select.goog-te-combo:focus {
+  border-color: #ff6600 !important;
+  box-shadow: 0 0 0 3px rgba(255, 102, 0, 0.15) !important;
+}
+.goog-te-gadget span, .goog-te-gadget a, .goog-logo-link {
+  display: none !important;
+}
